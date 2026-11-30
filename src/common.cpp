@@ -6,7 +6,7 @@ using namespace geode::prelude;
 
 std::chrono::steady_clock::time_point modStartTime;
 
-$on_mod(loaded) {
+$on_mod(Loaded) {
     modStartTime = std::chrono::high_resolution_clock::now();
 }
 
@@ -69,7 +69,7 @@ UPtr<Buffer> fullscreenQuadVBO = nullptr;
 void drawFullscreenQuad() {
     if (!fullscreenQuadVAO) {
         if (!fullscreenQuadVBO)
-            fullscreenQuadVBO = Buffer::createStaticDraw("fullscreen quad", sizeof(fullscreenQuad), fullscreenQuad);
+            fullscreenQuadVBO = Buffer::createStaticDraw("fullscreen quad", fullscreenQuad, sizeof(fullscreenQuad));
 
         glGenVertexArrays(1, &fullscreenQuadVAO);
         glBindVertexArray(fullscreenQuadVAO);
