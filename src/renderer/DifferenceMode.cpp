@@ -1,5 +1,10 @@
 #include "Geode/cocos/CCDirector.h"
-#include "Geode/cocos/platform/win32/CCGL.h"
+#ifdef GEODE_IS_WINDOWS
+    #include "Geode/cocos/platform/win32/CCGL.h"
+#else
+    #include "Geode/cocos/CCEGLView.h"
+    #include "../gl.hpp"
+#endif
 #include "Renderer.hpp"
 #include <Geode/binding/Standalones.hpp>
 #include <cstddef>
@@ -11,7 +16,11 @@ DifferenceMode::~DifferenceMode() {
 }
 
 void DifferenceMode::drawSceneHook() {
+#ifdef GEODE_IS_WINDOWS
     auto currentSize = CCDirector::get()->getOpenGLView()->getWindowedSize();
+#else
+    auto currentSize = CCDirector::get()->getOpenGLView()->getFrameSize();
+#endif
 
     if (lastSize != currentSize) {
         prepare(currentSize.width, currentSize.height);
@@ -29,7 +38,7 @@ void DifferenceMode::drawSceneHook() {
 
     if (!Renderer::get())
         return;
-    
+
     renderer.setEnabled(true);
     glBindFramebuffer(GL_FRAMEBUFFER, bismuthFramebuffer);
     glClear(GL_COLOR_BUFFER_BIT);
@@ -45,8 +54,8 @@ void DifferenceMode::drawSceneHook() {
     storeVAO();
 
     shader->use();
-    shader->setTexture(shader->location("u_vanillaFrame"), 0, vanillaTexture);
-    shader->setTexture(shader->location("u_bismuthFrame"), 1, bismuthTexture);
+    shader->setTexture(shader->location("u_vanillaFrame"), 0, vanillaTex);
+    shader->setTexture(shader->location("u_bismuthFrame"), 1, bismuthTex);
     shader->setFloat("u_intensity", intensity);
     shader->setFloat("u_backdropIntensity", backdropIntensity);
 
@@ -62,7 +71,7 @@ static u32 createFramebufferTexture(u32 width, u32 height) {
     u32 texture;
     glGenTextures(1, &texture);
     glBindTexture(GL_TEXTURE_2D, texture);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, nullptr);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_MIRRORED_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_MIRRORED_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
@@ -83,9 +92,9 @@ static u32 createColorFramebuffer(u32 colorTextureAttachment) {
 void DifferenceMode::prepare(u32 width, u32 height) {
     destroyFramebuffers();
 
-    vanillaTexture     = createFramebufferTexture(width, height);
+    vanillaTexture = createFramebufferTexture(width, height);
     vanillaFramebuffer = createColorFramebuffer(vanillaTexture);
-    bismuthTexture     = createFramebufferTexture(width, height);
+    bismuthTexture = createFramebufferTexture(width, height);
     bismuthFramebuffer = createColorFramebuffer(bismuthTexture);
 
     if (!shader)
