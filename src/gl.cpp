@@ -1,6 +1,10 @@
 #define GLAD_API_CALL
 #include "gl.hpp"
 
+#ifndef GEODE_IS_WINDOWS
+    #include <EGL/egl.h>
+#endif
+
 struct CastableFuncPtr {
     void* ptr;
 
@@ -13,7 +17,11 @@ struct CastableFuncPtr {
 static bool loaded = false;
 
 inline void* glGetProcAddressRaw(const char* name) {
+#ifdef GEODE_IS_WINDOWS
     return (void*)wglGetProcAddress(name);
+#else
+    return (void*)eglGetProcAddress(name);
+#endif
 }
 
 inline CastableFuncPtr glGetProcAddress(const char* name) {
