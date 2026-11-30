@@ -5,6 +5,12 @@
 #ifdef GEODE_IS_WINDOWS
     #include <Geode/cocos/platform/win32/CCGL.h>
 #else
+    #undef glBindVertexArray
+    #undef glDeleteVertexArrays
+    #undef glGenVertexArrays
+    #undef glBindVertexArrayOES
+    #undef glDeleteVertexArraysOES
+    #undef glGenVertexArraysOES
     #include <GLES3/gl32.h>
     #include <GLES2/gl2ext.h>
 
@@ -49,6 +55,9 @@
     #endif
     #ifndef glGetQueryObjectui64v
         #define glGetQueryObjectui64v glGetQueryObjectui64vEXT
+    #endif
+    #ifndef glGetQueryObjecti64v
+        #define glGetQueryObjecti64v glGetQueryObjecti64vEXT
     #endif
 #endif
 
