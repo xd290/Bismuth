@@ -5,7 +5,7 @@
     #include "Geode/cocos/platform/win32/CCEGLView.h"
     #include "Geode/cocos/platform/win32/CCGL.h"
 #else
-    #include "Geode/cocos/CCEGLView.h"
+    #include "Geode/cocos/platform/android/CCEGLView.h"
     #include "../gl.hpp"
 #endif
 #include "Geode/modify/Modify.hpp"
