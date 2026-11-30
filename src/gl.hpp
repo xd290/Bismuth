@@ -41,24 +41,13 @@
     #ifndef GL_QUERY_RESULT_AVAILABLE
         #define GL_QUERY_RESULT_AVAILABLE 0x8867
     #endif
-    #ifndef glGenQueries
-        #define glGenQueries glGenQueriesEXT
-    #endif
-    #ifndef glDeleteQueries
-        #define glDeleteQueries glDeleteQueriesEXT
-    #endif
-    #ifndef glBeginQuery
-        #define glBeginQuery glBeginQueryEXT
-    #endif
-    #ifndef glEndQuery
-        #define glEndQuery glEndQueryEXT
-    #endif
-    #ifndef glGetQueryObjectui64v
-        #define glGetQueryObjectui64v glGetQueryObjectui64vEXT
-    #endif
-    #ifndef glGetQueryObjecti64v
-        #define glGetQueryObjecti64v glGetQueryObjecti64vEXT
-    #endif
+
+    inline void glGenQueries(GLsizei n, GLuint* ids) { for (GLsizei i = 0; i < n; ++i) ids[i] = 0; }
+    inline void glDeleteQueries(GLsizei, const GLuint*) {}
+    inline void glBeginQuery(GLenum, GLuint) {}
+    inline void glEndQuery(GLenum) {}
+    inline void glGetQueryObjectui64v(GLuint, GLenum, GLuint64* params) { if (params) *params = 0; }
+    inline void glGetQueryObjecti64v(GLuint, GLenum, GLint64* params) { if (params) *params = 0; }
 #endif
 
 /*
