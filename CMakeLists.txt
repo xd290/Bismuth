@@ -34,7 +34,7 @@ set(GH "https://github.com")
 FetchContent_Declare(
     glm
     GIT_REPOSITORY ${GH}/g-truc/glm.git
-    GIT_TAG 0af55ccecd98d4e5a8d1fad7de25ba429d60c863
+    GIT_TAG 1.0.1
 )
 FetchContent_Declare(
     glslang
