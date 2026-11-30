@@ -190,7 +190,7 @@ $on_mod(Loaded) {
 
 #else
 
-isize getGPUCoreCount() {
+asp::isize getGPUCoreCount() {
     int setting = Mod::get()->getSettingValue<int>("gpu_core_count");
     if (setting != 0)
         return setting;
