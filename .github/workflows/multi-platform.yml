@@ -12,10 +12,6 @@ jobs:
       fail-fast: false
       matrix:
         config:
-        - name: Windows
-          os: windows-latest
-          target: Windows
-
         - name: Android64
           os: ubuntu-latest
           target: Android64
