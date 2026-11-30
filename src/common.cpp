@@ -6,7 +6,7 @@ using namespace geode::prelude;
 
 std::chrono::steady_clock::time_point modStartTime;
 
-$on_mod(Loaded) {
+$on_mod(loaded) {
     modStartTime = std::chrono::high_resolution_clock::now();
 }
 
@@ -21,8 +21,9 @@ std::string byteSizeToString(usize size) {
 
 bool isOpenGLAtLeastVersion(u32 major, u32 minor) {
     std::string version = (const char*)glGetString(GL_VERSION);
-    if (version.starts_with("OpenGL ES"))
-        return false;
+    if (version.starts_with("OpenGL ES")) {
+        return true;
+    }
 
     auto rawVersion = version.substr(0, version.find_first_of(' '));
 
@@ -45,12 +46,12 @@ using ProcGlObjectLabel = void(*)(GLenum, GLuint, GLsizei, const char*);
 ProcGlObjectLabel glObjectLabelProc = nullptr;
 
 void glObjectLabel(GLenum id, GLuint name, GLsizei length, const char* label) {
-    #ifdef GEODE_WINDOWS
+#ifdef GEODE_IS_WINDOWS
     if (!glObjectLabelProc)
         glObjectLabelProc = (ProcGlObjectLabel)wglGetProcAddress("glObjectLabel");
     if (glObjectLabelProc)
         glObjectLabelProc(id, name, length, label);
-    #endif
+#endif
 }
 
 static float fullscreenQuad[] = {
@@ -68,12 +69,12 @@ UPtr<Buffer> fullscreenQuadVBO = nullptr;
 void drawFullscreenQuad() {
     if (!fullscreenQuadVAO) {
         if (!fullscreenQuadVBO)
-            fullscreenQuadVBO = Buffer::createStaticDraw("Fullscreen quad buffer", fullscreenQuad, sizeof(fullscreenQuad));
+            fullscreenQuadVBO = Buffer::createStaticDraw("fullscreen quad", sizeof(fullscreenQuad), fullscreenQuad);
 
         glGenVertexArrays(1, &fullscreenQuadVAO);
         glBindVertexArray(fullscreenQuadVAO);
         fullscreenQuadVBO->bindAs(GL_ARRAY_BUFFER);
-        glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(float) * 2, (void*)0);
+        glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(float) * 2, nullptr);
         glEnableVertexAttribArray(0);
     }
 
@@ -84,11 +85,12 @@ void drawFullscreenQuad() {
 #include <Geode/modify/CCDirector.hpp>
 class $modify(CommonCCDirector, CCDirector) {
     void purgeDirector() {
-        if (fullscreenQuadVAO)
+        if (fullscreenQuadVAO) {
             glDeleteVertexArrays(1, &fullscreenQuadVAO);
-        
-        fullscreenQuadVAO = 0;
-        fullscreenQuadVBO = nullptr;
+
+            fullscreenQuadVAO = 0;
+            fullscreenQuadVBO = nullptr;
+        }
 
         CCDirector::purgeDirector();
     }
