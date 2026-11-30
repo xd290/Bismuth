@@ -1,4 +1,5 @@
 #include "Buffer.hpp"
+#include <cstring>
 
 using namespace geode::prelude;
 
@@ -7,8 +8,9 @@ Buffer::~Buffer() {
         bindAs(GL_ARRAY_BUFFER);
         glUnmapBuffer(GL_ARRAY_BUFFER);
         glBindBuffer(GL_ARRAY_BUFFER, 0);
-    } else
+    } else {
         delete[] mappedData;
+    }
     glDeleteBuffers(1, &id);
 }
 
@@ -20,7 +22,17 @@ void Buffer::read(void* data, usize size, usize offset) {
     glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &previouslyBoundBuffer);
 
     glBindBuffer(GL_ARRAY_BUFFER, id);
+#ifdef GEODE_IS_WINDOWS
     glGetBufferSubData(GL_ARRAY_BUFFER, offset, size, data);
+#else
+    if (size > 0) {
+        void* mapped = glMapBufferRange(GL_ARRAY_BUFFER, offset, size, GL_MAP_READ_BIT);
+        if (mapped) {
+            std::memcpy(data, mapped, size);
+            glUnmapBuffer(GL_ARRAY_BUFFER);
+        }
+    }
+#endif
 
     glBindBuffer(GL_ARRAY_BUFFER, previouslyBoundBuffer);
 }
@@ -43,10 +55,19 @@ void* Buffer::map(i32 type) {
 
     if (shouldMap) {
         bindAs(GL_ARRAY_BUFFER);
+#ifdef GEODE_IS_WINDOWS
         mappedData = (u8*)glMapBuffer(GL_ARRAY_BUFFER, type);
+#else
+        GLbitfield access = 0;
+        if (type == GL_READ_ONLY) access = GL_MAP_READ_BIT;
+        else if (type == GL_WRITE_ONLY) access = GL_MAP_WRITE_BIT;
+        else access = GL_MAP_READ_BIT | GL_MAP_WRITE_BIT;
+        mappedData = (u8*)glMapBufferRange(GL_ARRAY_BUFFER, 0, size, access);
+#endif
     } else {
         mappedData = new u8[size];
     }
+
     return mappedData;
 }
 
@@ -59,6 +80,7 @@ void Buffer::unmap() {
     } else {
         delete[] mappedData;
     }
+
     mappedData = nullptr;
 }
 
@@ -91,7 +113,7 @@ UPtr<Buffer> Buffer::create(const char* name, usize size, GLenum usage) {
     ret->name = name;
     ret->id = buffer;
     ret->size = size;
-    ret->shouldMap = false;//Mod::get()->getSettingValue<bool>("use_mapped_buffers");
+    ret->shouldMap = false; //Mod::get()->getSettingValue<bool>("use_mapped_buffers");
 
     return ret;
 }
