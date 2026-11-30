@@ -25,7 +25,7 @@ file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp)
 # Set up the mod binary
 add_library(${PROJECT_NAME} SHARED ${SOURCES})
 
-# Not sure about this...............
+# Not sure about this...........
 set(CMAKE_BUILD_TYPE RelWithDebInfo)
 # set(CMAKE_CXX_FLAGS_RELEASE "-O3")
 
@@ -36,20 +36,23 @@ set(ENABLE_GLSLANG_BINARIES OFF)
 include(FetchContent)
 
 FetchContent_Declare(
-	glm
-	GIT_REPOSITORY	https://github.com/g-truc/glm.git
-	GIT_TAG 	0af55ccecd98d4e5a8d1fad7de25ba429d60e863
+    glm
+    GIT_REPOSITORY https://github.com
+    GIT_TAG 0af55ccecd98d4e5a8d1fad7de25ba429d60c863
 )
-FetchContent_Declare(glslang GIT_REPOSITORY https://github.com/KhronosGroup/glslang.git GIT_TAG vulkan-sdk-1.4.335)
+FetchContent_Declare(glslang GIT_REPOSITORY https://github.com GIT_TAG vulkan-sdk-1.4.335)
 FetchContent_Declare(
-	OpenCL-Headers
-	GIT_REPOSITORY	https://github.com/KhronosGroup/OpenCL-Headers.git
-	GIT_TAG 	    v2026.05.29
+    OpenCL-Headers
+    GIT_REPOSITORY https://github.com
+    GIT_TAG v2026.05.29
 )
 
 FetchContent_MakeAvailable(glm glslang OpenCL-Headers)
 
 target_link_libraries(${PROJECT_NAME} glm::glm glslang::glslang OpenCL::Headers)
+if (ANDROID)
+    target_link_libraries(${PROJECT_NAME} GLESv3 EGL)
+endif()
 target_include_directories(${PROJECT_NAME} PRIVATE src)
 
 # Other Geode stuff
