@@ -2,7 +2,7 @@
 #ifdef GEODE_IS_WINDOWS
     #include "Geode/cocos/platform/win32/CCGL.h"
 #else
-    #include "Geode/cocos/CCEGLView.h"
+    #include "Geode/cocos/platform/android/CCEGLView.h"
     #include "../gl.hpp"
 #endif
 #include "Renderer.hpp"
@@ -54,8 +54,8 @@ void DifferenceMode::drawSceneHook() {
     storeVAO();
 
     shader->use();
-    shader->setTexture(shader->location("u_vanillaFrame"), 0, vanillaTex);
-    shader->setTexture(shader->location("u_bismuthFrame"), 1, bismuthTex);
+    shader->setTexture(shader->location("u_vanillaFrame"), 0, vanillaTexture);
+    shader->setTexture(shader->location("u_bismuthFrame"), 1, bismuthTexture);
     shader->setFloat("u_intensity", intensity);
     shader->setFloat("u_backdropIntensity", backdropIntensity);
 
