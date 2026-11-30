@@ -2,6 +2,8 @@
 
 using namespace geode::prelude;
 
+#ifdef GEODE_IS_WINDOWS
+
 #define CL_NO_CORE_PROTOTYPES
 #define CL_TARGET_OPENCL_VERSION 310
 #include <CL/cl_icd.h>
@@ -82,10 +84,10 @@ usize getNVidiaCudaCoresPerSM(cl_uint major, cl_uint minor) {
 bool fetchGPUCoreCountRaw(cl_device_id deviceID) {
     cl_uint coreCount;
     cl_int err = clGetDeviceInfo(
-        deviceID, 
-        CL_DEVICE_MAX_COMPUTE_UNITS, 
-        sizeof(coreCount), 
-        &coreCount, 
+        deviceID,
+        CL_DEVICE_MAX_COMPUTE_UNITS,
+        sizeof(coreCount),
+        &coreCount,
         NULL
     );
 
@@ -93,10 +95,10 @@ bool fetchGPUCoreCountRaw(cl_device_id deviceID) {
         return false;
 
     log::info("CL_DEVICE_MAX_COMPUTE_UNITS: {}", coreCount);
-    
+
     cl_uint nvMajor, nvMinor;
-    cl_int err1 = clGetDeviceInfo(deviceID, CL_DEVICE_COMPUTE_CAPABILITY_MAJOR_NV, sizeof(cl_uint), &nvMajor, NULL);
-    cl_int err2 = clGetDeviceInfo(deviceID, CL_DEVICE_COMPUTE_CAPABILITY_MINOR_NV, sizeof(cl_uint), &nvMinor, NULL);
+    cl_int err1 = clGetDeviceInfo(deviceID, CL_DEVICE_COMPUTE_CAPABILITY_MAJOR_NV, sizeof(nvMajor), &nvMajor, NULL);
+    cl_int err2 = clGetDeviceInfo(deviceID, CL_DEVICE_COMPUTE_CAPABILITY_MINOR_NV, sizeof(nvMinor), &nvMinor, NULL);
 
     if (err1 == CL_SUCCESS && err2 == CL_SUCCESS) {
         usize cudaCoresPerSM = getNVidiaCudaCoresPerSM(nvMajor, nvMinor);
@@ -105,7 +107,7 @@ bool fetchGPUCoreCountRaw(cl_device_id deviceID) {
     }
 
     if (isIntelGPU())
-        coreCount *= 2; // TODO: Check if this is a stupid thing to do
+        coreCount *= 2;
 
     log::info("Detected core count: {}", coreCount);
 
@@ -131,22 +133,22 @@ bool fetchGPUCoreCount() {
         std::string name = getPlatformName(platformID);
 
         my_clGetGLContextInfoKHR = (clGetGLContextInfoKHR_t*)clGetExtensionFunctionAddressForPlatform(platformID, "clGetGLContextInfoKHR");
-        
+
         if (!my_clGetGLContextInfoKHR) {
             log::warn("Failed to fetch 'clGetGLContextInfoKHR' from platform {}", name);
             continue;
         }
 
         cl_context_properties props[] = {
-            CL_GL_CONTEXT_KHR,   (cl_context_properties) wglGetCurrentContext(),
-            CL_WGL_HDC_KHR,      (cl_context_properties) wglGetCurrentDC(),
-            CL_CONTEXT_PLATFORM, (cl_context_properties) platformID,
+            CL_GL_CONTEXT_KHR, (cl_context_properties)wglGetCurrentContext(),
+            CL_WGL_HDC_KHR, (cl_context_properties)wglGetCurrentDC(),
+            CL_CONTEXT_PLATFORM, (cl_context_properties)platformID,
             0
         };
 
         cl_device_id deviceID;
         size_t size;
-        cl_int ret = my_clGetGLContextInfoKHR(props, CL_CURRENT_DEVICE_FOR_GL_CONTEXT_KHR, sizeof(cl_device_id), &deviceID, &size);
+        cl_int ret = my_clGetGLContextInfoKHR(props, CL_CURRENT_DEVICE_FOR_GL_CONTEXT_KHR, sizeof(deviceID), &deviceID, &size);
 
         if (ret != CL_SUCCESS || size == 0 || deviceID == NULL)
             continue;
@@ -185,3 +187,14 @@ isize getGPUCoreCount() {
 $on_mod(Loaded) {
     getGPUCoreCount();
 }
+
+#else
+
+isize getGPUCoreCount() {
+    int setting = Mod::get()->getSettingValue<int>("gpu_core_count");
+    if (setting != 0)
+        return setting;
+    return -1;
+}
+
+#endif
