@@ -30,8 +30,8 @@ private:
 static OverdrawView* instance = nullptr;
 
 OverdrawView::~OverdrawView() {
-    if (predrawNode)
-        predrawNode->release();
+    if (preDrawNode)
+        preDrawNode->release();
     if (label)
         label->release();
     instance = nullptr;
@@ -41,9 +41,9 @@ bool OverdrawView::init() {
     if (instance)
         return false;
 
-    predrawNode = new PreDrawNode(this);
-    predrawNode->autorelease();
-    predrawNode->retain();
+    preDrawNode = new PreDrawNode(this);
+    preDrawNode->autorelease();
+    preDrawNode->retain();
 
     label = CCLabelBMFont::create("", "chatFont.fnt");
     label->retain();
